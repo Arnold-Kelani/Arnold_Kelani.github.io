@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Translate Page with Flag Images</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+
+  /* Navigation menu */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1a73e8;
+    color: white;
+    padding: 10px 20px;
+  }
+
+  nav .logo {
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  nav .menu {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  /* Translation button with flag image */
+  #translateButton {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid white;
+    border-radius: 4px;
+    background-color: white;
+    color: #1a73e8;
+  }
+
+  #translateButton img {
+    width: 16px;
+    height: 12px;
+    object-fit: cover;
+  }
+
+  #translateButton:hover {
+    background-color: #e8f0fe;
+  }
+
+  main { padding: 20px; }
+</style>
+</head>
+<body>
+
+<!-- Navigation Menu -->
+<nav>
+  <div class="logo">My Website</div>
+  <div class="menu">
+    <a href="#" style="color:white; text-decoration:none;">Home</a>
+    <a href="#" style="color:white; text-decoration:none;">About</a>
+    <button id="translateButton">
+      <img id="flagImg" src="https://flagcdn.com/w20/fr.png" alt="France Flag">
+      <span id="flagText">FRA</span>
+    </button>
+  </div>
+</nav>
+
+<main>
+  <h1>Welcome to Our Website</h1>
+  <p>We are glad to have you here. Explore our content and enjoy your stay!</p>
+  <p>This site provides tutorials, articles, and resources for learning web development.</p>
+</main>
+
+<script>
+const translations = {
+  "Welcome to Our Website": "Bienvenue sur Notre Site Web",
+  "We are glad to have you here. Explore our content and enjoy your stay!": "Nous sommes ravis de vous accueillir ici. Explorez notre contenu et profitez de votre visite !",
+  "This site provides tutorials, articles, and resources for learning web development.": "Ce site propose des tutoriels, des articles et des ressources pour apprendre le développement web."
+};
+
+let currentLang = 'en';
+
+// Recursively translate all text nodes
+function translateTextNodes(node) {
+  node.childNodes.forEach(child => {
+    if (child.nodeType === 3) { // text node
+      const text = child.nodeValue.trim();
+      if (text.length > 0) {
+        if (currentLang === 'en' && translations[text]) {
+          child.nodeValue = translations[text];
+        } else if (currentLang === 'fr') {
+          const englishText = Object.keys(translations).find(key => translations[key] === text);
+          if (englishText) child.nodeValue = englishText;
+        }
+      }
+    } else if (child.nodeType === 1) {
+      translateTextNodes(child);
+    }
+  });
+}
+
+// Toggle translation and flag without replacing button
+function translatePage() {
+  translateTextNodes(document.body);
+  currentLang = currentLang === 'en' ? 'fr' : 'en';
+
+  const flagImg = document.getElementById('flagImg');
+  const flagText = document.getElementById('flagText');
+
+  if (currentLang === 'en') {
+    flagImg.src = "https://flagcdn.com/w20/fr.png";
+    flagImg.alt = "France Flag";
+    flagText.textContent = "FRA";
+  } else {
+    flagImg.src = "https://flagcdn.com/w20/gb.png";
+    flagImg.alt = "UK Flag";
+    flagText.textContent = "ENG";
+  }
+}
+
+// Attach click event
+document.getElementById('translateButton').addEventListener('click', translatePage);
+
+// Hide button automatically after 30 seconds
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById('translateButton').style.display = 'none';
+  }, 30000);
+};
+</script>
+
+</body>
+</html>
